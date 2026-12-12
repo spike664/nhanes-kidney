@@ -89,3 +89,10 @@ split:
   train: ["2005-2006", "2007-2008", "2009-2010", "2011-2012", "2013-2014"]
   validation: ["2015-2016"]
   test: ["2017-2020", "2021-2023"]
+
+# Values that cannot be real are set to missing before features are built: [lowest, highest] kept.
+implausible:
+  diastolic_bp: [20, null]
+  LBXGH: [3, null]
+  drinks_per_day: [null, 24]
+  LBXMC: [null, 40]
