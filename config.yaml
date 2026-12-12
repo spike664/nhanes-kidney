@@ -101,3 +101,8 @@ gbm:
   search_trials: 40
   max_trees: 2000
   early_stopping_rounds: 50
+
+# Fixed before the test set was opened.
+evaluation:
+  main_model: lightgbm_a
+  target_specificity: 0.90   # sets the cut-off, on the validation cycle
