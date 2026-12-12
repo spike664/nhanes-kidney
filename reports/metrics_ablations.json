@@ -1,0 +1,320 @@
+{
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "variants": {
+    "Set A (reference)": {
+      "n_features": 62,
+      "cv_pr_auc": 0.6068817338570319,
+      "cv_change": 0.0,
+      "cv_change_by_seed": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "folds_better": 0,
+      "folds": 25,
+      "validation_pr_auc_mean": 0.5992378536020572,
+      "validation_pr_auc_std": 0.0017198780421965017,
+      "validation_change": {
+        "gain": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "validation_roc_auc_by_route": {
+        "low_egfr": 0.9224942676854759,
+        "albuminuria_only": 0.7753858058702241
+      }
+    },
+    "Set B (adds BUN)": {
+      "n_features": 63,
+      "cv_pr_auc": 0.6365814602982721,
+      "cv_change": 0.02969972644124018,
+      "cv_change_by_seed": [
+        0.028934407018921603,
+        0.03090386247321362,
+        0.027905224351130364,
+        0.029193245225977972,
+        0.03156189313695734
+      ],
+      "folds_better": 25,
+      "folds": 25,
+      "validation_pr_auc_mean": 0.6378442683083422,
+      "validation_pr_auc_std": 0.0006879731579916483,
+      "validation_change": {
+        "gain": 0.03666186121608117,
+        "ci95": [
+          0.022580804455170588,
+          0.050468338259544755
+        ]
+      },
+      "validation_roc_auc_by_route": {
+        "low_egfr": 0.9455008305217936,
+        "albuminuria_only": 0.7760582418712626
+      }
+    },
+    "Without race/ethnicity": {
+      "n_features": 57,
+      "cv_pr_auc": 0.6060166859374972,
+      "cv_change": -0.0008650479195346427,
+      "cv_change_by_seed": [
+        -0.002717908141518133,
+        -0.0015474832616821476,
+        -0.00017137571550749354,
+        0.0012675704633042795,
+        -0.0011560429422697194
+      ],
+      "folds_better": 8,
+      "folds": 25,
+      "validation_pr_auc_mean": 0.5985944536910395,
+      "validation_pr_auc_std": 0.0031334773636044573,
+      "validation_change": {
+        "gain": -0.0008373485807984249,
+        "ci95": [
+          -0.0036316803028782706,
+          0.0018803202129765938
+        ]
+      },
+      "validation_roc_auc_by_route": {
+        "low_egfr": 0.9215518220727217,
+        "albuminuria_only": 0.7753128321162877
+      }
+    },
+    "Without questionnaire answers": {
+      "n_features": 46,
+      "cv_pr_auc": 0.598124198800728,
+      "cv_change": -0.008757535056303905,
+      "cv_change_by_seed": [
+        -0.008863011925876397,
+        -0.009969215844402824,
+        -0.01056929904110282,
+        -0.00810341813566533,
+        -0.006282730334472153
+      ],
+      "folds_better": 2,
+      "folds": 25,
+      "validation_pr_auc_mean": 0.5937998691845685,
+      "validation_pr_auc_std": 0.0012919949721267423,
+      "validation_change": {
+        "gain": -0.004987229971237461,
+        "ci95": [
+          -0.012320082872468417,
+          0.00231338077311058
+        ]
+      },
+      "validation_roc_auc_by_route": {
+        "low_egfr": 0.9186666747332483,
+        "albuminuria_only": 0.7743759274768223
+      }
+    },
+    "Without blood tests": {
+      "n_features": 29,
+      "cv_pr_auc": 0.5202987770733021,
+      "cv_change": -0.08658295678372979,
+      "cv_change_by_seed": [
+        -0.08687704432030038,
+        -0.08598782934227285,
+        -0.0878146764279056,
+        -0.08641968378692211,
+        -0.085815550041248
+      ],
+      "folds_better": 0,
+      "folds": 25,
+      "validation_pr_auc_mean": 0.4949403007363868,
+      "validation_pr_auc_std": 0.002036171717875859,
+      "validation_change": {
+        "gain": -0.10557988107010297,
+        "ci95": [
+          -0.12630153446544534,
+          -0.08373357701487405
+        ]
+      },
+      "validation_roc_auc_by_route": {
+        "low_egfr": 0.8921686265098792,
+        "albuminuria_only": 0.7368341144953302
+      }
+    },
+    "Without uric acid and phosphorus": {
+      "n_features": 60,
+      "cv_pr_auc": 0.578262652727678,
+      "cv_change": -0.02861908112935393,
+      "cv_change_by_seed": [
+        -0.030478744628566347,
+        -0.027130504482180552,
+        -0.031052060606572507,
+        -0.025038741574722034,
+        -0.02939535435472822
+      ],
+      "folds_better": 0,
+      "folds": 25,
+      "validation_pr_auc_mean": 0.5713753961356278,
+      "validation_pr_auc_std": 0.0016020372626518369,
+      "validation_change": {
+        "gain": -0.027588787658992198,
+        "ci95": [
+          -0.03910159127168158,
+          -0.015289151751088284
+        ]
+      },
+      "validation_roc_auc_by_route": {
+        "low_egfr": 0.9089733325535638,
+        "albuminuria_only": 0.7709344068801027
+      }
+    },
+    "Without RDW": {
+      "n_features": 61,
+      "cv_pr_auc": 0.6059351391408327,
+      "cv_change": -0.0009465947161991029,
+      "cv_change_by_seed": [
+        -0.0035988887205092414,
+        -0.0004262131819503967,
+        -0.002249266295356889,
+        0.002199722281001759,
+        -0.0006583276641807468
+      ],
+      "folds_better": 10,
+      "folds": 25,
+      "validation_pr_auc_mean": 0.5982530149338074,
+      "validation_pr_auc_std": 0.0027068832522185848,
+      "validation_change": {
+        "gain": -0.0014722407843318353,
+        "ci95": [
+          -0.0045781081235282935,
+          0.0017728729378631428
+        ]
+      },
+      "validation_roc_auc_by_route": {
+        "low_egfr": 0.9200184993603875,
+        "albuminuria_only": 0.7753598487631194
+      }
+    },
+    "Without drifting labs": {
+      "n_features": 55,
+      "cv_pr_auc": 0.6012864605185431,
+      "cv_change": -0.005595273338488833,
+      "cv_change_by_seed": [
+        -0.007497191987843044,
+        -0.004214081319844176,
+        -0.007596331369141174,
+        -0.0035503363737646064,
+        -0.005118425641851165
+      ],
+      "folds_better": 2,
+      "folds": 25,
+      "validation_pr_auc_mean": 0.5961724549659607,
+      "validation_pr_auc_std": 0.002213812898497978,
+      "validation_change": {
+        "gain": -0.0037552370839245564,
+        "ci95": [
+          -0.009123920042791108,
+          0.0012697974199450952
+        ]
+      },
+      "validation_roc_auc_by_route": {
+        "low_egfr": 0.9186975966292444,
+        "albuminuria_only": 0.7742657322108109
+      }
+    },
+    "Without bicarbonate": {
+      "n_features": 61,
+      "cv_pr_auc": 0.6039682909180556,
+      "cv_change": -0.0029134429389763117,
+      "cv_change_by_seed": [
+        -0.004191829509467948,
+        -0.0027974390607626853,
+        -0.0022870590097448184,
+        -0.0018809524397802812,
+        -0.0034099346751258254
+      ],
+      "folds_better": 6,
+      "folds": 25,
+      "validation_pr_auc_mean": 0.5978260004203316,
+      "validation_pr_auc_std": 0.0015220462139906997,
+      "validation_change": {
+        "gain": -0.0013836678867440444,
+        "ci95": [
+          -0.005347156870343625,
+          0.0028786047777583333
+        ]
+      },
+      "validation_roc_auc_by_route": {
+        "low_egfr": 0.9223356249147128,
+        "albuminuria_only": 0.7750748103417032
+      }
+    },
+    "Without LDH": {
+      "n_features": 61,
+      "cv_pr_auc": 0.6047100243106373,
+      "cv_change": -0.002171709546394669,
+      "cv_change_by_seed": [
+        -0.003746770713992231,
+        -0.0018389608177222794,
+        -0.002047456895088029,
+        -0.0016498901675803036,
+        -0.0015754691375905016
+      ],
+      "folds_better": 8,
+      "folds": 25,
+      "validation_pr_auc_mean": 0.6016540795138574,
+      "validation_pr_auc_std": 0.00109134256256854,
+      "validation_change": {
+        "gain": 0.002792192016300321,
+        "ci95": [
+          -0.0011598277051954762,
+          0.006684400677841938
+        ]
+      },
+      "validation_roc_auc_by_route": {
+        "low_egfr": 0.9230105289055868,
+        "albuminuria_only": 0.774710431328759
+      }
+    }
+  },
+  "stability": {
+    "cv_pr_auc_by_seed": [
+      0.6065441257917505,
+      0.6059791653045087,
+      0.6100060608531761,
+      0.6067622741564477,
+      0.6051170431792763
+    ],
+    "validation_pr_auc_by_seed": [
+      0.5980854309708432,
+      0.6004562858113912,
+      0.600267950854649,
+      0.5967718010328331,
+      0.6006077993405695
+    ],
+    "validation_roc_auc_by_seed": [
+      0.8365563576637599,
+      0.8354686524723831,
+      0.8362483775796166,
+      0.8369193038346778,
+      0.8361880282163024
+    ]
+  },
+  "sensitivity_by_race": {
+    "Set A (reference)": {
+      "Mexican American": 0.47979094076655054,
+      "Non-Hispanic Black": 0.623455684870188,
+      "Non-Hispanic White": 0.6131082423038728,
+      "Other Hispanic": 0.4588957055214724,
+      "Other, incl. Asian": 0.4588235294117647
+    },
+    "Without race/ethnicity": {
+      "Mexican American": 0.48083623693379784,
+      "Non-Hispanic Black": 0.6127126230975828,
+      "Non-Hispanic White": 0.615888778550149,
+      "Other Hispanic": 0.458282208588957,
+      "Other, incl. Asian": 0.4678200692041522
+    }
+  }
+}
