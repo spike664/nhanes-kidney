@@ -32,3 +32,14 @@ def clean_missing_codes(df: pd.DataFrame, codes: dict[str, list]) -> tuple[pd.Da
             log[col] = int(hit.sum())
             df[col] = df[col].mask(hit)
     return df, log
+
+
+def markdown_table(df: pd.DataFrame, index_name: str = "") -> str:
+    """Markdown table, index included."""
+    rows = [[index_name, *map(str, df.columns)], ["---"] * (len(df.columns) + 1)]
+    rows += [[str(i), *("" if pd.isna(v) else str(v) for v in r)] for i, r in zip(df.index, df.values.tolist())]
+    return "\n".join("| " + " | ".join(r) + " |" for r in rows)
+
+
+def pct(x) -> str:
+    return f"{100 * x:.1f}%"

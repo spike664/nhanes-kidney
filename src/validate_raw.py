@@ -12,7 +12,7 @@ import pandas as pd
 
 from calibration import correct_serum_creatinine, correct_urine_albumin, correct_urine_creatinine
 from labels import egfr_ckdepi_2021, uacr_mg_g
-from utils import ROOT, clean_missing_codes, load_config, read_raw
+from utils import ROOT, clean_missing_codes, load_config, markdown_table as md, pct, read_raw
 
 DOC = "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/{year}/DataFiles/{file}.htm"
 LABS = ["LBXSCR", "LBXSBU", "LBXSUA", "LBXSGL", "URXUMA", "URXUCR", "LBXGH", "LBXHGB", "LBXTC", "LBDHDD"]
@@ -57,17 +57,6 @@ BRIDGING = {
     "LBXSKSI": ("Potassium", -1.398, False, 2.69, True),
     "LBXSCLSI": ("Chloride", -1.44, False, -0.80, True),
 }
-
-
-def md(df: pd.DataFrame, index_name: str = "") -> str:
-    """Markdown table, index included."""
-    rows = [[index_name, *map(str, df.columns)], ["---"] * (len(df.columns) + 1)]
-    rows += [[str(i), *("" if pd.isna(v) else str(v) for v in r)] for i, r in zip(df.index, df.values.tolist())]
-    return "\n".join("| " + " | ".join(r) + " |" for r in rows)
-
-
-def pct(x) -> str:
-    return f"{100 * x:.1f}%"
 
 
 def main() -> None:
