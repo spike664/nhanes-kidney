@@ -96,3 +96,8 @@ implausible:
   LBXGH: [3, null]
   drinks_per_day: [null, 24]
   LBXMC: [null, 40]
+
+gbm:
+  search_trials: 40
+  max_trees: 2000
+  early_stopping_rounds: 50

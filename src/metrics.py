@@ -42,3 +42,14 @@ def roc_auc_by_route(rows: pd.DataFrame, score) -> dict[str, float]:
     routes = {"low_egfr": (rows["low_egfr"] == 1).to_numpy(),
               "albuminuria_only": ((rows["low_egfr"] == 0) & (rows["albuminuria"] == 1)).to_numpy()}
     return {name: float(roc_auc_score(pos[healthy | pos], score[healthy | pos])) for name, pos in routes.items()}
+
+
+def bootstrap_pr_auc_gain(y, new, old, seed: int, n: int = 1000) -> dict:
+    """PR-AUC of `new` minus `old` on the same people, with a paired 95% interval."""
+    y, new, old, rng = np.asarray(y), np.asarray(new), np.asarray(old), np.random.default_rng(seed)
+    draws = []
+    for _ in range(n):
+        i = rng.integers(0, len(y), len(y))
+        draws.append(average_precision_score(y[i], new[i]) - average_precision_score(y[i], old[i]))
+    return {"gain": float(average_precision_score(y, new) - average_precision_score(y, old)),
+            "ci95": [float(v) for v in np.percentile(draws, [2.5, 97.5])]}

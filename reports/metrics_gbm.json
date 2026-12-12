@@ -1,0 +1,182 @@
+{
+  "xgboost_a": {
+    "params": {
+      "balance": 0.5,
+      "colsample_bytree": 0.3036294039417907,
+      "gamma": 1.2557888298972721,
+      "learning_rate": 0.01564133989225457,
+      "max_depth": 7,
+      "min_child_weight": 22.491989652673563,
+      "reg_alpha": 3.6309591863459096,
+      "reg_lambda": 0.687471956495353,
+      "subsample": 0.7502331810559776
+    },
+    "n_trees": 781,
+    "cv_train": {
+      "cv_pr_auc_mean": 0.6057277802554253,
+      "cv_pr_auc_std": 0.007097505411860774
+    },
+    "validation": {
+      "pr_auc": 0.5957133540111743,
+      "roc_auc": 0.8350521568664115,
+      "recall_at_90_specificity": 0.5785123966942148,
+      "recall_at_40_precision": 0.7367178201675415
+    },
+    "validation_ci95": {
+      "pr_auc": [
+        0.5592519788310029,
+        0.6290918635945375
+      ],
+      "roc_auc": [
+        0.8185469203099963,
+        0.8498180323184104
+      ]
+    },
+    "validation_pr_auc_gain_over_logistic": {
+      "gain": 0.02441484785844983,
+      "ci95": [
+        0.008113988397986055,
+        0.039442187174368475
+      ]
+    },
+    "validation_roc_auc_by_route": {
+      "low_egfr": 0.9201697477647165,
+      "albuminuria_only": 0.7730379120690752
+    }
+  },
+  "lightgbm_a": {
+    "params": {
+      "balance": 0.0,
+      "colsample_bytree": 0.38390575713357794,
+      "learning_rate": 0.021757809571287718,
+      "min_child_samples": 68,
+      "num_leaves": 57,
+      "reg_alpha": 0.007499924272398168,
+      "reg_lambda": 2.4126055997327853,
+      "subsample": 0.7615344684232164
+    },
+    "n_trees": 316,
+    "cv_train": {
+      "cv_pr_auc_mean": 0.6065441257917505,
+      "cv_pr_auc_std": 0.005690097578210043
+    },
+    "validation": {
+      "pr_auc": 0.5980854309708432,
+      "roc_auc": 0.8365563576637599,
+      "recall_at_90_specificity": 0.5690672963400236,
+      "recall_at_40_precision": 0.7508854781582054
+    },
+    "validation_ci95": {
+      "pr_auc": [
+        0.5616366018106559,
+        0.6330256901113149
+      ],
+      "roc_auc": [
+        0.8210988669036763,
+        0.8510213844335582
+      ]
+    },
+    "validation_pr_auc_gain_over_logistic": {
+      "gain": 0.02678692481811873,
+      "ci95": [
+        0.009984260967731137,
+        0.0410263905197577
+      ]
+    },
+    "validation_roc_auc_by_route": {
+      "low_egfr": 0.9218065916071253,
+      "albuminuria_only": 0.7744454729335939
+    }
+  },
+  "selected_a": "lightgbm",
+  "xgboost_b": {
+    "params": {
+      "balance": 0.5,
+      "colsample_bytree": 0.3036294039417907,
+      "gamma": 1.2557888298972721,
+      "learning_rate": 0.01564133989225457,
+      "max_depth": 7,
+      "min_child_weight": 22.491989652673563,
+      "reg_alpha": 3.6309591863459096,
+      "reg_lambda": 0.687471956495353,
+      "subsample": 0.7502331810559776
+    },
+    "n_trees": 543,
+    "cv_train": {
+      "cv_pr_auc_mean": 0.6350565810263826,
+      "cv_pr_auc_std": 0.012416489154280981
+    },
+    "validation": {
+      "pr_auc": 0.6297377907365442,
+      "roc_auc": 0.8432851700081231,
+      "recall_at_90_specificity": 0.5938606847697757,
+      "recall_at_40_precision": 0.757969319820404
+    },
+    "validation_ci95": {
+      "pr_auc": [
+        0.597529522665738,
+        0.6618249881819196
+      ],
+      "roc_auc": [
+        0.8286736547658414,
+        0.8578682417843083
+      ]
+    },
+    "validation_pr_auc_gain_over_logistic": {
+      "gain": 0.034371618939053605,
+      "ci95": [
+        0.01817400259150167,
+        0.0487995429036809
+      ]
+    },
+    "validation_roc_auc_by_route": {
+      "low_egfr": 0.9416940762386068,
+      "albuminuria_only": 0.7715872526116277
+    }
+  },
+  "lightgbm_b": {
+    "params": {
+      "balance": 0.0,
+      "colsample_bytree": 0.42314767687414173,
+      "learning_rate": 0.010424983196172114,
+      "min_child_samples": 151,
+      "num_leaves": 24,
+      "reg_alpha": 0.0051914758357314425,
+      "reg_lambda": 0.8087003209719535,
+      "subsample": 0.8976682092226249
+    },
+    "n_trees": 884,
+    "cv_train": {
+      "cv_pr_auc_mean": 0.6354785328106721,
+      "cv_pr_auc_std": 0.011819018925481756
+    },
+    "validation": {
+      "pr_auc": 0.6373062820547889,
+      "roc_auc": 0.8467837330982824,
+      "recall_at_90_specificity": 0.5938606847697757,
+      "recall_at_40_precision": 0.7638724911452184
+    },
+    "validation_ci95": {
+      "pr_auc": [
+        0.6049168615583583,
+        0.6683053907907895
+      ],
+      "roc_auc": [
+        0.8322711549783585,
+        0.8610305630192833
+      ]
+    },
+    "validation_pr_auc_gain_over_logistic": {
+      "gain": 0.04194011025729827,
+      "ci95": [
+        0.024720638882790812,
+        0.05615731501523902
+      ]
+    },
+    "validation_roc_auc_by_route": {
+      "low_egfr": 0.9448642427933496,
+      "albuminuria_only": 0.7753250760347336
+    }
+  },
+  "selected_b": "lightgbm"
+}
