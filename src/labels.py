@@ -9,9 +9,6 @@ reports/cohort_summary.md and reports/figures/ckd_proxy_by_age.png.
 CKD proxy = eGFR below 60 or UACR of 30 or more at a single visit. It is not a clinical
 diagnosis, which needs the finding to persist for at least three months.
 """
-import matplotlib
-
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd

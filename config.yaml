@@ -83,3 +83,9 @@ valid_ranges:
   BMXBMI: [10, 80]
   SYSTOLIC: [60, 260]
   DIASTOLIC: [20, 160]
+
+# Temporal split: train on the past, test on the future.
+split:
+  train: ["2005-2006", "2007-2008", "2009-2010", "2011-2012", "2013-2014"]
+  validation: ["2015-2016"]
+  test: ["2017-2020", "2021-2023"]
