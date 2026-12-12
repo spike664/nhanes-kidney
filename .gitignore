@@ -1,4 +1,15 @@
+# Data (rebuilt by the pipeline)
 data/raw/
 data/interim/
+
+# Python
 .venv/
 __pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Model binaries
+models/*.joblib
+models/*.pkl
+models/*.pt

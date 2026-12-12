@@ -1,0 +1,43 @@
+# Project settings shared by every script in src/.
+
+seed: 42
+
+paths:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  figures: reports/figures
+  reports: reports
+  models: models
+
+# Raw files live at data/raw/{cycle}/{file}.xpt
+# File name is {prefix}{base}{suffix}, e.g. DEMO_H or P_DEMO.
+download:
+  url_pattern: "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/{start_year}/DataFiles/{file}.xpt"
+  cycle_page: "https://wwwn.cdc.gov/nchs/nhanes/search/DataPage.aspx?Cycle={cycle}"
+
+# bp_file: cuff readings (BPX) up to 2015-2016, oscillometric (BPXO) from 2017 on.
+cycles:
+  - {cycle: "2005-2006", start_year: 2005, prefix: "", suffix: "_D", bp_file: BPX}
+  - {cycle: "2007-2008", start_year: 2007, prefix: "", suffix: "_E", bp_file: BPX}
+  - {cycle: "2009-2010", start_year: 2009, prefix: "", suffix: "_F", bp_file: BPX}
+  - {cycle: "2011-2012", start_year: 2011, prefix: "", suffix: "_G", bp_file: BPX}
+  - {cycle: "2013-2014", start_year: 2013, prefix: "", suffix: "_H", bp_file: BPX}
+  - {cycle: "2015-2016", start_year: 2015, prefix: "", suffix: "_I", bp_file: BPX}
+  # Pre-pandemic file (2017 to March 2020). Replaces 2017-2018 (_J) to avoid double counting.
+  - {cycle: "2017-2020", start_year: 2017, prefix: "P_", suffix: "", bp_file: BPXO}
+  - {cycle: "2021-2023", start_year: 2021, prefix: "", suffix: "_L", bp_file: BPXO}
+
+# The blood pressure file is also required; it is set per cycle above.
+files:
+  required: [DEMO, BMX, BIOPRO, ALB_CR, GHB, CBC, TCHOL, HDL, DIQ, BPQ]
+  optional: [TRIGLY, MCQ, SMQ, ALQ]
+
+cohort:
+  min_age: 20
+  exclude_pregnant: true
+
+# CKD proxy = eGFR below egfr_threshold OR UACR at or above uacr_threshold
+label:
+  egfr_threshold: 60    # mL/min/1.73m2
+  uacr_threshold: 30    # mg/g
