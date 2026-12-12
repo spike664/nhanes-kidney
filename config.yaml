@@ -41,3 +41,45 @@ cohort:
 label:
   egfr_threshold: 60    # mL/min/1.73m2
   uacr_threshold: 30    # mg/g
+
+# Answers meaning "refused" or "don't know", from the NHANES codebooks.
+# DID040 = 666 is "less than 1 year", a real answer, so it is not listed.
+missing_codes:
+  DMDEDUC2: [7, 9]
+  DIQ010: [7, 9]
+  DIQ050: [7, 9]
+  DIQ070: [7, 9]
+  DIQ160: [7, 9]
+  DID040: [777, 999]
+  BPQ020: [7, 9]
+  BPQ030: [7, 9]
+  BPQ040A: [7, 9]
+  BPQ050A: [7, 9]
+  BPQ150: [7, 9]
+  BPQ080: [7, 9]
+  BPQ090D: [7, 9]
+  BPQ100D: [7, 9]
+  BPQ101D: [7, 9]
+  MCQ160B: [7, 9]
+  MCQ160C: [7, 9]
+  MCQ160D: [7, 9]
+  MCQ160E: [7, 9]
+  MCQ160F: [7, 9]
+  SMQ020: [7, 9]
+  SMQ040: [7, 9]
+  ALQ101: [7, 9]
+  ALQ111: [7, 9]
+  ALQ121: [77, 99]
+  ALQ130: [777, 999]
+
+# Plausible ranges for the validation report. Values outside are flagged, not changed.
+valid_ranges:
+  RIDAGEYR: [0, 80]
+  LBXSCR: [0.2, 15]
+  URXUCR: [5, 500]
+  URXUMA: [0.1, 10000]
+  LBXGH: [3, 18]
+  LBXHGB: [5, 21]
+  BMXBMI: [10, 80]
+  SYSTOLIC: [60, 260]
+  DIASTOLIC: [20, 160]
