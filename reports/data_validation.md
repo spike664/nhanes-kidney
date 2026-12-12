@@ -21,7 +21,6 @@ Columns that are not identical in every cycle. A cell shows the name used in tha
 | TRIGLY.LBXTR | ok | ok | ok | ok | ok | ok | ok | LBXTLG |
 | BPQ.BPQ050A | ok | ok | ok | ok | ok | ok | ok | BPQ150 |
 | BPQ.BPQ100D | ok | ok | ok | ok | ok | ok | ok | BPQ101D |
-| ALQ.ALQ101 | ok | ok | ok | ok | ok | ok | ALQ111 | ALQ111 |
 | Blood pressure | BPX | BPX | BPX | BPX | BPX | BPX | BPXO | BPXO |
 
 The other 32 expected columns are present under the same name everywhere.
@@ -30,6 +29,7 @@ The other 32 expected columns are present under the same name everywhere.
 - `LBXTLG` is triglycerides by a new method (not glycerol blanked), not only a new name.
 - `DIQ050` (insulin) was asked of everyone up to 2015-2016, but from 2017 mostly of people with diabetes, so a blank there often means "not asked".
 - `BPQ101D` was asked of everyone in 2021-2023, while `BPQ100D` follows skip questions in earlier cycles.
+- `ALQ101` ("12 drinks in a year", up to 2015-2016) and `ALQ111` ("ever had a drink", from 2017) are different questions and are not combined. Only `ALQ130`, drinks per drinking day, is used.
 
 ## 2. Row counts
 
@@ -184,6 +184,10 @@ On when to use the 2017 and 2021 equations, the documentation says they are reco
 | LBXSKSI | Potassium | 3.92 | 4.1 | 4.1 | -1.4% | +2.7% (equation) |
 | LBXSCLSI | Chloride | 103.0 | 101.0 | 102.0 | -1.4% | -0.8% (equation) |
 
+**Sodium is the exception and stays uncorrected.** Its 2021 equation comes from a weak correlation (r = 0.645). Applying it would cut the adult standard deviation in 2021-2023 from 2.48 to 1.73, against 2.2 to 2.6 in the other cycles, while the mean hardly moves (139.4 to 139.3).
+
+**Bicarbonate is uncertain.** The 2021 equation moves its adult mean from 24.5 to 26.4, above every other cycle (24.5 to 25.5). It is applied as documented, and its effect should be checked in the ablations.
+
 HbA1c, total cholesterol and HDL need no adjustment in 2021-2023. Blood pressure moved from a mercury device to an automatic one in 2017, so part of any change there comes from the device.
 
 ## 7. Plausibility of the label inputs
@@ -216,20 +220,18 @@ Osmolality check: `1.86*Na + glucose/18 + BUN/2.8 + 9` matches `LBXSOSSI` to wit
 
 ## 8. Deviations and decisions
 
-"Proposed" items take effect in later phases.
-
 | Deviation | Decision | Status |
 | --- | --- | --- |
-| Serum creatinine method differs in 2005-2006 and from 2017 | Apply the CDC equations above | Proposed, code and tests ready |
-| Urine creatinine method differs in 2005-2006 | Apply the CDC piecewise equation | Proposed, code and tests ready |
-| Urine albumin method differs in 2021-2023 | Apply the CDC backward equation, with a floor at the old fill value (0.21) | Proposed, code and tests ready |
-| Biochemistry features shift in 2017 and 2021 | Apply the CDC equations to features too, when building the dataset | Proposed for Phase 3 |
-| Osmolality is calculated from BUN | Exclude `LBXSOSSI` from Set A and cover it in the leakage test | Proposed for Phase 6 |
-| 686 adults have creatinine but no UACR | Drop them, because eGFR alone would miss albuminuria | Proposed for Phase 4 |
-| Age top-code is 85 in 2005-2006 and 80 later (348 adults over 80) | Cap age at 80 everywhere | Proposed for Phase 3 |
-| 1,581 diastolic readings of 0 | Set to missing before averaging | Proposed for Phase 3 |
+| Serum creatinine method differs in 2005-2006 and from 2017 | Apply the CDC equations above | Done |
+| Urine creatinine method differs in 2005-2006 | Apply the CDC piecewise equation | Done |
+| Urine albumin method differs in 2021-2023 | Apply the CDC backward equation, with a floor at the old fill value (0.21) | Done |
+| Biochemistry features shift in 2017 and 2021 | Apply the CDC equations to features too, except sodium | Done |
+| Osmolality is calculated from BUN | Not carried into the merged table. Also to be covered by the leakage test | Done, test in Phase 6 |
+| 686 adults have creatinine but no UACR | Drop them, because eGFR alone would miss albuminuria. They look higher risk, so this is a limitation | Agreed for Phase 4 |
+| Age top-code is 85 in 2005-2006 and 80 later (348 adults over 80) | Cap age at 80 everywhere | Done |
+| 1,581 diastolic readings of 0 | Set to missing before averaging | Done |
 | Pregnancy could not be determined for 1082 adults | Keep them, and exclude only confirmed pregnancies | Proposed for Phase 4 |
-| Renamed columns | Map to one name | Proposed for Phase 3 |
+| Renamed columns | Map to one name | Done |
 | Triglycerides and LDL: fasting subsample, new method in 2021 | Leave out of the main feature sets | Proposed for Phase 6 |
 | Platelets and RDW drift with no CDC equation | Keep, and check the effect in the ablations | Documented |
 | Blood pressure device changed in 2017 | Keep both and report it as a limitation | Documented |

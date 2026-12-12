@@ -30,15 +30,13 @@ EXPECTED = {
     "BPQ": ["BPQ020", "BPQ050A", "BPQ080", "BPQ100D"],
     "MCQ": ["MCQ160B", "MCQ160C", "MCQ160D", "MCQ160E", "MCQ160F"],
     "SMQ": ["SMQ020", "SMQ040"],
-    "ALQ": ["ALQ101", "ALQ130"],
+    "ALQ": ["ALQ130"],
 }
 RENAMED = {
     ("WTMEC2YR", "2017-2020"): "WTMECPRP",
     ("LBXTR", "2021-2023"): "LBXTLG",
     ("BPQ050A", "2021-2023"): "BPQ150",
     ("BPQ100D", "2021-2023"): "BPQ101D",
-    ("ALQ101", "2017-2020"): "ALQ111",
-    ("ALQ101", "2021-2023"): "ALQ111",
 }
 # Analytes and the percent difference measured in the CDC bridging studies:
 # (DxC 660i to Cobas 6000, Cobas 6000 to Cobas 8000), and whether an equation is given for each.
@@ -248,7 +246,9 @@ def main() -> None:
     add("- `LBXTLG` is triglycerides by a new method (not glycerol blanked), not only a new name.")
     add("- `DIQ050` (insulin) was asked of everyone up to 2015-2016, but from 2017 mostly of people with diabetes, so a blank "
         "there often means \"not asked\".")
-    add("- `BPQ101D` was asked of everyone in 2021-2023, while `BPQ100D` follows skip questions in earlier cycles.\n")
+    add("- `BPQ101D` was asked of everyone in 2021-2023, while `BPQ100D` follows skip questions in earlier cycles.")
+    add("- `ALQ101` (\"12 drinks in a year\", up to 2015-2016) and `ALQ111` (\"ever had a drink\", from 2017) are different "
+        "questions and are not combined. Only `ALQ130`, drinks per drinking day, is used.\n")
 
     add("## 2. Row counts\n")
     add(md(counts, "Cycle") + "\n")
@@ -293,6 +293,11 @@ def main() -> None:
         "It says no adjustment is needed between 2017-2020 and 2021-2023, so we treat both as one scale and use the same equation.\n")
     add("**Features.** The same studies cover the other biochemistry analytes. Adult medians and the CDC-measured shifts:\n")
     add(md(bridge, "Column") + "\n")
+    add("**Sodium is the exception and stays uncorrected.** Its 2021 equation comes from a weak correlation (r = 0.645). "
+        "Applying it would cut the adult standard deviation in 2021-2023 from 2.48 to 1.73, against 2.2 to 2.6 in the other "
+        "cycles, while the mean hardly moves (139.4 to 139.3).\n")
+    add("**Bicarbonate is uncertain.** The 2021 equation moves its adult mean from 24.5 to 26.4, above every other cycle "
+        "(24.5 to 25.5). It is applied as documented, and its effect should be checked in the ablations.\n")
     add("HbA1c, total cholesterol and HDL need no adjustment in 2021-2023. Blood pressure moved from a mercury device to an "
         "automatic one in 2017, so part of any change there comes from the device.\n")
 
@@ -306,19 +311,18 @@ def main() -> None:
     add(f"Osmolality check: `1.86*Na + glucose/18 + BUN/2.8 + 9` matches `LBXSOSSI` to within 1 unit for {pct(osm_close)} of adults (r = {osm_r:.3f}).\n")
 
     add("## 8. Deviations and decisions\n")
-    add("\"Proposed\" items take effect in later phases.\n")
     add("| Deviation | Decision | Status |\n| --- | --- | --- |")
     for row in [
-        ("Serum creatinine method differs in 2005-2006 and from 2017", "Apply the CDC equations above", "Proposed, code and tests ready"),
-        ("Urine creatinine method differs in 2005-2006", "Apply the CDC piecewise equation", "Proposed, code and tests ready"),
-        ("Urine albumin method differs in 2021-2023", "Apply the CDC backward equation, with a floor at the old fill value (0.21)", "Proposed, code and tests ready"),
-        ("Biochemistry features shift in 2017 and 2021", "Apply the CDC equations to features too, when building the dataset", "Proposed for Phase 3"),
-        ("Osmolality is calculated from BUN", "Exclude `LBXSOSSI` from Set A and cover it in the leakage test", "Proposed for Phase 6"),
-        (f"{int(no_uacr.sum())} adults have creatinine but no UACR", "Drop them, because eGFR alone would miss albuminuria", "Proposed for Phase 4"),
-        (f"Age top-code is 85 in 2005-2006 and 80 later ({age_old} adults over 80)", "Cap age at 80 everywhere", "Proposed for Phase 3"),
-        (f"{zero_dbp:,} diastolic readings of 0", "Set to missing before averaging", "Proposed for Phase 3"),
+        ("Serum creatinine method differs in 2005-2006 and from 2017", "Apply the CDC equations above", "Done"),
+        ("Urine creatinine method differs in 2005-2006", "Apply the CDC piecewise equation", "Done"),
+        ("Urine albumin method differs in 2021-2023", "Apply the CDC backward equation, with a floor at the old fill value (0.21)", "Done"),
+        ("Biochemistry features shift in 2017 and 2021", "Apply the CDC equations to features too, except sodium", "Done"),
+        ("Osmolality is calculated from BUN", "Not carried into the merged table. Also to be covered by the leakage test", "Done, test in Phase 6"),
+        (f"{int(no_uacr.sum())} adults have creatinine but no UACR", "Drop them, because eGFR alone would miss albuminuria. They look higher risk, so this is a limitation", "Agreed for Phase 4"),
+        (f"Age top-code is 85 in 2005-2006 and 80 later ({age_old} adults over 80)", "Cap age at 80 everywhere", "Done"),
+        (f"{zero_dbp:,} diastolic readings of 0", "Set to missing before averaging", "Done"),
         (f"Pregnancy could not be determined for {preg_unknown} adults", "Keep them, and exclude only confirmed pregnancies", "Proposed for Phase 4"),
-        ("Renamed columns", "Map to one name", "Proposed for Phase 3"),
+        ("Renamed columns", "Map to one name", "Done"),
         ("Triglycerides and LDL: fasting subsample, new method in 2021", "Leave out of the main feature sets", "Proposed for Phase 6"),
         ("Platelets and RDW drift with no CDC equation", "Keep, and check the effect in the ablations", "Documented"),
         ("Blood pressure device changed in 2017", "Keep both and report it as a limitation", "Documented"),

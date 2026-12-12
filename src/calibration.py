@@ -1,4 +1,4 @@
-"""Lab method corrections for the three measurements behind the label.
+"""Lab method corrections for the label inputs and the biochemistry features.
 
 NHANES changed instruments and methods over the years. These equations come from
 the CDC documentation and put every cycle on the scale of the 2007-2016 assays.
@@ -52,3 +52,55 @@ def correct_urine_albumin(x, cycle: str):
         return x
     slope, intercept = URINE_ALBUMIN[cycle]
     return np.maximum(intercept + slope * x, ALBUMIN_FLOOR)
+
+
+# Other analytes. Backward equations from the CDC bridging studies, as (slope, intercept).
+# 2021-2023 values go Cobas 8000 -> Cobas 6000 -> DxC 660i; 2017-2020 values take the last step only.
+COBAS8000_TO_COBAS6000 = {  # BIOPRO_L
+    "LBXSAPSI": (0.9041, 0.6098),
+    "LBXSATSI": (1.035, -1.529),
+    "LBXSBU": (1.021, 0.09386),
+    "LBXSC3SI": (1.022, 1.37),
+    "LBXSCLSI": (0.919, 9.137),
+    "LBXSGL": (0.9669, -0.7821),
+    "LBXSGTSI": (0.9444, 0.9735),
+    "LBXSIR": (0.9918, -1.679),
+    "LBXSKSI": (0.923, 0.2108),
+    "LBXSLDSI": (0.979, 2.46),
+    "LBXSTB": (1.012, 0.01793),
+    # Sodium (0.6983, 41.95) is left out on purpose. Its bridging correlation was only 0.645, and
+    # the equation shrinks the standard deviation by 30% while the mean hardly moves.
+}
+COBAS6000_TO_DXC = {  # P_BIOPRO
+    "LBXSAL": (1.044, 0.01128),
+    "LBXSAPSI": (1.001, -0.04294),  # on the log10 scale
+    "LBXSASSI": (1.018, 3.762),
+    "LBXSATSI": (1.013, 2.688),
+    "LBXSBU": (1.001, 0.4488),
+    "LBXSGTSI": (0.8042, 2.363),
+    "LBXSIR": (0.9776, -4.494),
+    "LBXSLDSI": (0.8568, 2.062),
+    "LBXSUA": (0.9323, 0.2326),
+}
+LOG10_ANALYTES = {"LBXSAPSI"}
+TRIGLYCERIDES_2021 = (0.9785, -12.19)  # TRIGLY_L, new method to glycerol-blanked method
+
+
+def correct_feature(x, column: str, cycle: str):
+    """Put a biochemistry feature on the 2007-2016 scale. Other columns and cycles pass through."""
+    x = np.asarray(x, float)
+    if cycle == "2021-2023" and column in COBAS8000_TO_COBAS6000:
+        slope, intercept = COBAS8000_TO_COBAS6000[column]
+        x = intercept + slope * x
+    if cycle in ("2017-2020", "2021-2023") and column in COBAS6000_TO_DXC:
+        slope, intercept = COBAS6000_TO_DXC[column]
+        x = 10 ** (intercept + slope * np.log10(x)) if column in LOG10_ANALYTES else intercept + slope * x
+    return x
+
+
+def correct_triglycerides(x, cycle: str):
+    x = np.asarray(x, float)
+    if cycle != "2021-2023":
+        return x
+    slope, intercept = TRIGLYCERIDES_2021
+    return intercept + slope * x
