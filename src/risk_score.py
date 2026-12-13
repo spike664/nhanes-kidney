@@ -1,111 +1,29 @@
-"""Score one person with the main model. Used by the demo app.
+"""Build the files the demo app runs on, and measure what its simplifications cost.
 
 Usage (from the project folder):
-    python src/risk_score.py
+    python src/risk_score.py          # about 3 minutes
 
-Builds models/app_model.joblib and writes reports/app_check.md, which measures what the app's
-simplifications cost. Both use the training and validation cycles only.
+Writes app/model/ and reports/app_check.md. Uses the training and validation cycles only.
 
-Two things differ from the main evaluation:
-- Blank inputs are filled with the typical value for the person's age group and sex. The model saw few
-  blank lab results in training, so it has no reliable way of handling them itself. Filling blanks
-  pulls scores towards the average and makes risks too low, so the score is recalibrated for the
-  exact set of fields that were filled in, on validation data with the same fields blanked out.
-- Race/ethnicity is not asked for. The prediction is averaged over the groups in the training data.
+The right calibration depends on which blood tests were filled in. We fit it on the validation cycle for many
+random combinations, then summarise the results in one formula, so the app ships without any survey records.
 """
 import joblib
 import numpy as np
 import pandas as pd
-
+from sklearn.linear_model import Ridge
 from sklearn.model_selection import StratifiedKFold
 
+from app_model import (ALWAYS_ASKED, COHORT_COLUMNS, COMMON_LABS, LABS, MORE_LABS, RACE_COLUMNS, RiskModel, age_group,
+                       lab_design, typical_values)
 from evaluate import Calibrator, calibration_stats, choose_calibrator, cut_for_specificity
-from features import RACE, make_features
+from features import make_features
 from metrics import score_all
 from split import load_split
 from utils import ROOT, load_config, markdown_table, pct
 
-AGE_EDGES = [20, 40, 60, 70, 81]
-AGE_LABELS = ["20-39", "40-59", "60-69", "70+"]
-RACE_COLUMNS = list(RACE.values())
-
-# What the app asks for, as cohort columns. Everything else is filled with typical values.
-ALWAYS_ASKED = ["RIDAGEYR", "RIAGENDR", "BMXHT", "BMXWT", "BMXWAIST", "systolic_bp", "diastolic_bp", "smoking",
-                "diabetes_dx", "insulin", "hypertension_dx", "bp_meds", "high_cholesterol_dx", "cholesterol_meds",
-                "heart_failure", "coronary_disease", "angina", "heart_attack", "stroke"]
-COMMON_LABS = ["LBXGH", "LBXSGL", "LBXTC", "LBDHDD", "LBXHGB", "LBXSUA", "LBXSAL", "LBXSATSI", "LBXSASSI"]
-MORE_LABS = ["LBXSTP", "LBXSAPSI", "LBXSGTSI", "LBXSLDSI", "LBXSTB", "LBXSCA", "LBXSPH", "LBXSNASI", "LBXSKSI",
-             "LBXSCLSI", "LBXSC3SI", "LBXSIR", "LBXWBCSI", "LBXLYPCT", "LBXRBCSI", "LBXMCVSI", "LBXMC", "LBXRDW", "LBXPLTSI"]
-
-
-def age_group(age: pd.Series) -> pd.Series:
-    return pd.cut(age, AGE_EDGES, right=False, labels=AGE_LABELS).astype(str)
-
-
-def typical_values(x: pd.DataFrame) -> pd.DataFrame:
-    return x.groupby([age_group(x["RIDAGEYR"]), x["female"].astype(int)]).median()
-
-
-def fill_blanks(x: pd.DataFrame, typical: pd.DataFrame) -> pd.DataFrame:
-    keys = pd.MultiIndex.from_arrays([age_group(x["RIDAGEYR"]), x["female"].astype(int)])
-    filler = typical.reindex(keys)[x.columns].set_axis(x.index)
-    return x.fillna(filler)
-
-
-def build_row(answers: dict, limits: dict) -> pd.DataFrame:
-    """Model features for one person, from cohort-style answers. Unanswered items stay missing."""
-    row = {c: np.nan for c in _cohort_columns()} | {k: v for k, v in answers.items() if v is not None}
-    if not (np.isnan(row["BMXWT"]) or np.isnan(row["BMXHT"])):
-        row["BMXBMI"] = row["BMXWT"] / (row["BMXHT"] / 100) ** 2
-    if not (np.isnan(row["LBXSTP"]) or np.isnan(row["LBXSAL"])):
-        row["LBXSGB"] = row["LBXSTP"] - row["LBXSAL"]
-    return make_features(pd.DataFrame([row]), "A", limits)
-
-
-def _cohort_columns() -> list[str]:
-    from features import FLAGS, NUMERIC
-    return sorted({*NUMERIC, *FLAGS, *ALWAYS_ASKED, *COMMON_LABS, *MORE_LABS, "RIDRETH1"})
-
-
-class RiskModel:
-    def __init__(self, model, columns, typical, race_mix, limits, cut_off, group_rates, reference, reference_y):
-        self.model, self.columns, self.typical, self.race_mix = model, columns, typical, race_mix
-        self.limits, self.cut_off, self.group_rates = limits, cut_off, group_rates
-        self.reference, self.reference_y = reference, reference_y  # validation rows, used to recalibrate
-        self._calibrators = {}
-
-    def _average_over_race(self, x: pd.DataFrame, predict) -> np.ndarray:
-        total = 0.0
-        for group, weight in self.race_mix.items():
-            x = x.assign(**{c: float(c == group) for c in RACE_COLUMNS})
-            total = total + weight * predict(x[self.columns])
-        return total
-
-    def raw_score(self, x: pd.DataFrame) -> np.ndarray:
-        return self._average_over_race(fill_blanks(x, self.typical), lambda d: self.model.predict_proba(d)[:, 1])
-
-    def calibrator(self, answered) -> Calibrator:
-        """Calibration for people who filled in exactly these cohort columns."""
-        key = frozenset(answered)
-        if key not in self._calibrators:
-            x = make_features(blank_out(self.reference, sorted(key)), "A", self.limits)
-            self._calibrators[key] = Calibrator("platt").fit(self.raw_score(x), self.reference_y)
-        return self._calibrators[key]
-
-    def risk(self, answers: dict) -> float:
-        """Risk for one person, from cohort-style answers. None means not filled in."""
-        answered = [k for k, v in answers.items() if v is not None]
-        return float(self.calibrator(answered)(self.raw_score(build_row(answers, self.limits)))[0])
-
-    def contributions(self, x: pd.DataFrame) -> pd.Series:
-        """SHAP values for one person in log-odds, without the race columns and the baseline."""
-        values = self._average_over_race(fill_blanks(x, self.typical),
-                                         lambda d: self.model.booster_.predict(d, pred_contrib=True)[0, :-1])
-        return pd.Series(values, index=self.columns).drop(RACE_COLUMNS)
-
-    def usual_rate(self, age: float, female: bool) -> tuple[str, float]:
-        group = age_group(pd.Series([age]))[0]
-        return group, float(self.group_rates[group, int(female)])
+FOLDER = ROOT / "app" / "model"
+COMBINATIONS, HELD_OUT = 1500, 300
 
 
 def blank_out(rows: pd.DataFrame, keep: list[str]) -> pd.DataFrame:
@@ -115,7 +33,7 @@ def blank_out(rows: pd.DataFrame, keep: list[str]) -> pd.DataFrame:
         asked["BMXBMI"] = rows["BMXWT"] / (rows["BMXHT"] / 100) ** 2
     if {"LBXSTP", "LBXSAL"} <= set(keep):
         asked["LBXSGB"] = rows["LBXSTP"] - rows["LBXSAL"]
-    return asked.reindex(columns=_cohort_columns())
+    return asked.reindex(columns=COHORT_COLUMNS)
 
 
 def cross_calibrated(score: np.ndarray, y: np.ndarray, seed: int) -> np.ndarray:
@@ -124,6 +42,36 @@ def cross_calibrated(score: np.ndarray, y: np.ndarray, seed: int) -> np.ndarray:
     for fit, held in StratifiedKFold(5, shuffle=True, random_state=seed).split(score, y):
         out[held] = Calibrator("platt").fit(score[fit], y[fit])(score[held])
     return out
+
+
+def random_labs(rng: np.random.Generator, n: int) -> list[list[str]]:
+    """Combinations from empty to full. Half have common tests only, as most people will."""
+    out = []
+    for i in range(n):
+        share = [rng.random()] * len(COMMON_LABS) + [rng.random() if i % 2 else 0.0] * len(MORE_LABS)
+        out.append([lab for lab, s in zip(LABS, share) if rng.random() < s])
+    return out
+
+
+def fit_calibration(model: RiskModel, rows: pd.DataFrame, y: np.ndarray, seed: int) -> tuple[np.ndarray, dict]:
+    """The calibration formula, and its error on combinations it was not fitted on."""
+    combos = random_labs(np.random.default_rng(seed), COMBINATIONS)
+    exact = []
+    for labs in combos:
+        score = model.raw_score(make_features(blank_out(rows, ALWAYS_ASKED + labs), "A", model.limits))
+        fit = Calibrator("platt").fit(score, y).model
+        exact.append([fit.intercept_[0], fit.coef_[0, 0]])
+    exact, design = np.array(exact), np.array([lab_design(labs) for labs in combos])
+
+    def solve(d, target):
+        ridge = Ridge(alpha=0.01).fit(d[:, 1:], target)
+        return np.vstack([ridge.intercept_, ridge.coef_.T])
+
+    z = np.linspace(-4.6, 2.2, 90)  # raw scores from 1% to 90%
+    guess, truth = (1 / (1 + np.exp(-(c[:, :1] + c[:, 1:] * z)))
+                    for c in (design[-HELD_OUT:] @ solve(design[:-HELD_OUT], exact[:-HELD_OUT]), exact[-HELD_OUT:]))
+    error = np.abs(guess - truth)
+    return solve(design, exact), {"mean": float(error.mean()), "worst": float(error.max())}
 
 
 def main() -> None:
@@ -137,10 +85,18 @@ def main() -> None:
     score = saved["model"].predict_proba(x_val[saved["columns"]])[:, 1]
     calibrate, _ = choose_calibrator(score, y_val, cfg["seed"])
     cut = cut_for_specificity(y_val, calibrate(score), cfg["evaluation"]["target_specificity"])
-    asked = ALWAYS_ASKED + COMMON_LABS + MORE_LABS
-    model = RiskModel(saved["model"], saved["columns"], typical_values(x), x[RACE_COLUMNS].mean().to_dict(),
-                      cfg["implausible"], cut, y.groupby(groups).mean(), rows_val[asked], y_val.to_numpy())
-    joblib.dump(model, ROOT / cfg["paths"]["models"] / "app_model.joblib")
+    asked = ALWAYS_ASKED + LABS
+    typical = typical_values(x)
+    settings = {
+        "cut_off": float(cut), "limits": cfg["implausible"], "race_mix": x[RACE_COLUMNS].mean().to_dict(),
+        "groups": [[g, int(female)] for g, female in typical.index],
+        "group_rates": y.groupby(groups).mean().reindex(typical.index).tolist(),
+        "typical": typical.drop(columns=RACE_COLUMNS).to_dict("list"), "calibration": np.zeros((len(lab_design([])), 2)).tolist(),
+    }
+    model = RiskModel(saved["model"].booster_, settings)
+    calibration, error = fit_calibration(model, rows_val, y_val.to_numpy(), cfg["seed"])
+    model = RiskModel(saved["model"].booster_, settings | {"calibration": calibration.tolist()})
+    model.save(FOLDER)
 
     table = {"Main model, all inputs and race": (calibrate(score), calibrate(score))}
     for name, keep in {"App, every field filled in": asked, "App, common labs only": ALWAYS_ASKED + COMMON_LABS,
@@ -158,12 +114,13 @@ def main() -> None:
         "values for the person's age group and sex, and does not ask for race/ethnicity. This table shows what that costs on the "
         f"validation cycle, where {pct(y_val.mean())} have the CKD proxy.\n", markdown_table(table, "Version") + "\n",
         "Observed over expected above 1 means the risks are too low. Filling in blanks causes exactly that, so the app recalibrates "
-        "for the set of fields that were filled in. The \"after\" columns are cross-validated.",
+        "for the set of fields that were filled in. The \"after\" columns are cross-validated.\n",
+        f"The app does this with one formula fitted on {COMBINATIONS:,} random combinations of blood tests. On {HELD_OUT} combinations "
+        f"held out from the fit, its risks differ from an exact recalibration by {100 * error['mean']:.1f} percentage points on "
+        f"average and {100 * error['worst']:.1f} at most.",
     ]) + "\n", encoding="utf-8")
-    print(table.to_string())
+    print(table.to_string(), error, sep="\n")
 
 
 if __name__ == "__main__":
-    import risk_score  # so the saved class is importable as risk_score.RiskModel, not __main__.RiskModel
-
-    risk_score.main()
+    main()

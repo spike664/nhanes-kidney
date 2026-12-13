@@ -10,3 +10,5 @@ Written by `python src/risk_score.py`. The app uses the main model but asks for 
 | App, no lab results | 0.489 | 0.792 | 1.77 | 1.00 | 1.00 |
 
 Observed over expected above 1 means the risks are too low. Filling in blanks causes exactly that, so the app recalibrates for the set of fields that were filled in. The "after" columns are cross-validated.
+
+The app does this with one formula fitted on 1,500 random combinations of blood tests. On 300 combinations held out from the fit, its risks differ from an exact recalibration by 0.1 percentage points on average and 1.7 at most.

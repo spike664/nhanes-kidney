@@ -35,6 +35,25 @@ RACE = {1: "race_mexican_american", 2: "race_other_hispanic", 3: "race_white", 4
 LOG_COLUMNS = ["LBXSATSI", "LBXSASSI", "LBXSAPSI", "LBXSGTSI", "LBXSLDSI", "LBXSTB", "LBXSGL", "LBXWBCSI", BUN]
 INDICATOR_COLUMNS = ["INDFMPIR", "waist_to_height", "systolic_bp", "pulse", "drinks_per_day"]
 
+# Names for people to read, in charts and in the app.
+NAMES = {
+    "RIDAGEYR": "Age", "INDFMPIR": "Income ratio", "DMDEDUC2": "Education level", "BMXBMI": "BMI", "BMXHT": "Height",
+    "systolic_bp": "Systolic BP", "diastolic_bp": "Diastolic BP", "pulse": "Pulse", "pulse_pressure": "Pulse pressure",
+    "LBXSUA": "Uric acid", "LBXSGL": "Glucose", "LBXSAL": "Albumin (blood)", "LBXSGB": "Globulin", "LBXSATSI": "ALT",
+    "LBXSASSI": "AST", "LBXSAPSI": "Alkaline phosphatase", "LBXSGTSI": "GGT", "LBXSLDSI": "LDH", "LBXSTB": "Bilirubin",
+    "LBXSCA": "Calcium", "LBXSPH": "Phosphorus", "LBXSNASI": "Sodium", "LBXSKSI": "Potassium", "LBXSCLSI": "Chloride",
+    "LBXSC3SI": "Bicarbonate", "LBXSIR": "Iron", "LBXGH": "HbA1c", "LBDHDD": "HDL", "non_hdl_cholesterol": "Non-HDL cholesterol",
+    "LBXWBCSI": "White cells", "LBXLYPCT": "Lymphocytes %", "LBXMOPCT": "Monocytes %", "LBXEOPCT": "Eosinophils %",
+    "LBXBAPCT": "Basophils %", "LBXRBCSI": "Red cells", "LBXHGB": "Hemoglobin", "LBXMCVSI": "MCV", "LBXMC": "MCHC",
+    "LBXRDW": "RDW", "LBXPLTSI": "Platelets", "LBXMPSI": "Platelet volume", "drinks_per_day": "Drinks per day",
+    "waist_to_height": "Waist-to-height ratio", "insulin": "Insulin", "hypertension_dx": "Diagnosed hypertension",
+    "bp_meds": "BP medication", "high_cholesterol_dx": "High cholesterol", "cholesterol_meds": "Cholesterol medication",
+    "heart_failure": "Heart failure", "coronary_disease": "Coronary disease", "angina": "Angina", "heart_attack": "Heart attack",
+    "stroke": "Stroke", "female": "Female", "diabetes": "Diabetes", "former_smoker": "Former smoker",
+    "current_smoker": "Current smoker", "race_mexican_american": "Mexican American", "race_other_hispanic": "Other Hispanic",
+    "race_white": "Non-Hispanic White", "race_black": "Non-Hispanic Black", "race_other": "Other race, incl. Asian",
+}
+
 
 def feature_names(feature_set: str, race: bool = True) -> list[str]:
     if feature_set not in ("A", "B"):

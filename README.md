@@ -93,6 +93,13 @@ Enter routine values and get an estimated risk with an explanation. Blood tests 
 
 ![Demo app result](reports/figures/app_result.png)
 
+To run it on your own machine, you only need the app's own packages, not the data:
+
+```bash
+pip install -r app/requirements.txt
+python -m streamlit run app/app.py
+```
+
 With fewer answers the estimate is weaker. On the validation cycle, PR-AUC is 0.599 with every field filled in, 0.567 with common blood tests only and 0.489 with none. See [app check](reports/app_check.md).
 
 ## Model card
@@ -138,7 +145,7 @@ The same cut-off finds far fewer cases in younger adults, and fewer in Mexican A
 
 ## Reproduce it
 
-Python 3.12. Raw data, the processed tables and model files are not in the repo. The steps below rebuild them.
+Python 3.12. Raw data, the processed tables and the trained models are not in the repo. The steps below rebuild them. The one exception is `app/model/`, a text copy of the main model for the demo app.
 
 ```bash
 python -m venv .venv
@@ -156,7 +163,7 @@ python src/train_gbm.py           # about 40 minutes
 python src/evaluate.py            # held-out test cycles
 python src/explain.py
 python src/ablation.py            # about 20 minutes
-python src/risk_score.py          # builds the app model
+python src/risk_score.py          # about 3 minutes, writes app/model/
 
 python -m pytest
 python -m streamlit run app/app.py
@@ -170,7 +177,8 @@ The seed is fixed at 42. The addresses and checksums of the files we used are in
 | --- | --- |
 | `download_nhanes.py`, `config.yaml` | Data download, and the settings every script shares |
 | `src/` | The pipeline, one script per step |
-| `app/` | Streamlit demo |
+| `app/` | Streamlit demo, its package list and its model files (no survey records) |
+| `packages.txt` | System library the hosted app needs |
 | `notebooks/01_eda.ipynb` | Exploratory analysis |
 | `reports/` | Written reports, metrics and figures |
 | `tests/` | Unit tests, including the leakage test |

@@ -1,20 +1,25 @@
+import json
+import subprocess
+import sys
+
 import numpy as np
 import pandas as pd
 import pytest
 
+from app_model import ALWAYS_ASKED, COMMON_LABS, LABS, RiskModel, build_row, fill_blanks, typical_values
+from features import make_features
 from labels import LABEL_COLUMNS
-from risk_score import ALWAYS_ASKED, COMMON_LABS, MORE_LABS, blank_out, build_row, fill_blanks, typical_values
+from risk_score import blank_out
 from utils import ROOT, load_config
 
 CFG = load_config()
-APP_MODEL = ROOT / "models" / "app_model.joblib"
-needs_model = pytest.mark.skipif(not APP_MODEL.exists(), reason="run python src/risk_score.py first")
+MODEL = ROOT / "app" / "model"
 PERSON = {c: 0.0 for c in ALWAYS_ASKED} | {"RIDAGEYR": 50.0, "RIAGENDR": 2, "BMXHT": 170.0, "BMXWT": 80.0, "BMXWAIST": 90.0,
                                          "systolic_bp": 120.0, "diastolic_bp": 80.0}
 
 
 def test_app_never_asks_for_a_kidney_test():
-    assert not set(ALWAYS_ASKED + COMMON_LABS + MORE_LABS) & (set(LABEL_COLUMNS) | {"LBXSBU", "LBXSOSSI"})
+    assert not set(ALWAYS_ASKED + LABS) & (set(LABEL_COLUMNS) | {"LBXSBU", "LBXSOSSI"})
 
 
 def test_build_row_derives_features():
@@ -30,20 +35,29 @@ def test_blanks_take_the_typical_value_of_the_same_age_and_sex():
     assert fill_blanks(x, typical_values(train)).v.tolist() == [2, 10, 20, 9]
 
 
-@needs_model
-def test_app_and_single_person_paths_agree():
-    import joblib
-    from features import make_features
-    model = joblib.load(APP_MODEL)
-    rows = model.reference.head(50)
-    asked = ALWAYS_ASKED + COMMON_LABS + MORE_LABS
-    bulk = model.raw_score(make_features(blank_out(rows, asked), "A", model.limits))
-    for i in range(0, 50, 7):
-        answers = {k: (None if np.isnan(v) else v) for k, v in rows.iloc[i].items()}
-        assert model.raw_score(build_row(answers, model.limits))[0] == pytest.approx(bulk[i])
+def test_bulk_and_single_person_scores_agree():
+    """The check table scores the cohort in bulk, the app scores one person. Both must give the same answer."""
+    model = RiskModel.load(MODEL)
+    for labs in ([], COMMON_LABS, LABS):
+        keep = ALWAYS_ASKED + labs
+        person = PERSON | {c: 5.0 for c in labs}
+        bulk = model.raw_score(make_features(blank_out(pd.DataFrame([person] * 3), keep), "A", model.limits))
+        assert model.raw_score(build_row(person, model.limits))[0] == pytest.approx(bulk[2])
 
 
-@needs_model
+def test_published_files_hold_no_survey_records():
+    settings = json.loads((MODEL / "settings.json").read_text(encoding="utf-8"))
+    assert set(settings) == {"cut_off", "limits", "race_mix", "groups", "group_rates", "typical", "calibration"}
+    assert len(settings["group_rates"]) == 8 and all(len(v) == 8 for v in settings["typical"].values())
+
+
+def test_app_module_needs_no_training_packages():
+    """The hosted app installs only app/requirements.txt."""
+    code = ("import sys; sys.path.insert(0, 'src'); import app_model; "
+            "assert not {'shap', 'matplotlib', 'xgboost', 'yaml', 'pyarrow.parquet'} & set(sys.modules)")
+    subprocess.run([sys.executable, "-c", code], cwd=ROOT, check=True)
+
+
 def test_app_runs_and_shows_the_warning():
     from streamlit.testing.v1 import AppTest
     app = AppTest.from_file(str(ROOT / "app" / "app.py"), default_timeout=60).run()

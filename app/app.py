@@ -1,24 +1,22 @@
 """Demo: estimate the chance of a CKD proxy finding from routine health data.
 
 Usage (from the project folder):
-    python src/risk_score.py          # once, to build the app model
     streamlit run app/app.py
 """
 import sys
 from pathlib import Path
 
 import altair as alt
-import joblib
 import pandas as pd
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from explain import NAMES  # noqa: E402
-from risk_score import build_row  # noqa: E402
+from app_model import RiskModel, build_row  # noqa: E402
+from features import NAMES  # noqa: E402
 
-MODEL_PATH = ROOT / "models" / "app_model.joblib"
+MODEL_FOLDER = ROOT / "app" / "model"
 YES_NO = {
     "Conditions": {
         "diabetes_dx": "Diabetes", "hypertension_dx": "High blood pressure", "high_cholesterol_dx": "High cholesterol",
@@ -56,7 +54,7 @@ DERIVED = {
 
 @st.cache_resource
 def load_model():
-    return joblib.load(MODEL_PATH)
+    return RiskModel.load(MODEL_FOLDER)
 
 
 def lab_inputs(fields: dict) -> dict:
@@ -171,9 +169,6 @@ def main() -> None:
              "Do not use it to make health decisions.")
     st.markdown("This demo estimates the chance of a **CKD proxy** finding (reduced kidney filtration, or albumin in the urine, at a "
                 "single visit) from routine health data, without using a kidney test. It learned from US survey data (NHANES, 2005-2014).")
-    if not MODEL_PATH.exists():
-        st.warning("The app model has not been built yet. Run `python src/risk_score.py` first.")
-        st.stop()
     answers = ask()
     if answers:
         show_result(load_model(), answers)
@@ -186,7 +181,7 @@ def main() -> None:
             "- Blank fields are filled with typical values for your age group and sex, and the estimate is adjusted for that. "
             "With few blood tests the estimate is less precise than the figures above.\n"
             "- Race/ethnicity is not asked for. The estimate is averaged over the groups in the training data.\n"
-            "- Nothing you enter is saved.")
+            "- This app does not store what you enter. The public version runs on Streamlit's servers, so your answers are sent there to work out the estimate.")
 
 
 main()

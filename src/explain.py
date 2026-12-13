@@ -16,28 +16,12 @@ import shap
 from matplotlib.colors import LinearSegmentedColormap
 
 from evaluate import BLUE, GREY, INK, MUTED, choose_calibrator, cut_for_specificity, save, style
+from features import NAMES
 from split import load_split
 from utils import ROOT, load_config, markdown_table, pct
 
 RED = "#dc3c3d"
 LOW_HIGH = LinearSegmentedColormap.from_list("low_high", [BLUE, "#b8b8b8", RED])
-NAMES = {
-    "RIDAGEYR": "Age", "INDFMPIR": "Income ratio", "DMDEDUC2": "Education level", "BMXBMI": "BMI", "BMXHT": "Height",
-    "systolic_bp": "Systolic BP", "diastolic_bp": "Diastolic BP", "pulse": "Pulse", "pulse_pressure": "Pulse pressure",
-    "LBXSUA": "Uric acid", "LBXSGL": "Glucose", "LBXSAL": "Albumin (blood)", "LBXSGB": "Globulin", "LBXSATSI": "ALT",
-    "LBXSASSI": "AST", "LBXSAPSI": "Alkaline phosphatase", "LBXSGTSI": "GGT", "LBXSLDSI": "LDH", "LBXSTB": "Bilirubin",
-    "LBXSCA": "Calcium", "LBXSPH": "Phosphorus", "LBXSNASI": "Sodium", "LBXSKSI": "Potassium", "LBXSCLSI": "Chloride",
-    "LBXSC3SI": "Bicarbonate", "LBXSIR": "Iron", "LBXGH": "HbA1c", "LBDHDD": "HDL", "non_hdl_cholesterol": "Non-HDL cholesterol",
-    "LBXWBCSI": "White cells", "LBXLYPCT": "Lymphocytes %", "LBXMOPCT": "Monocytes %", "LBXEOPCT": "Eosinophils %",
-    "LBXBAPCT": "Basophils %", "LBXRBCSI": "Red cells", "LBXHGB": "Hemoglobin", "LBXMCVSI": "MCV", "LBXMC": "MCHC",
-    "LBXRDW": "RDW", "LBXPLTSI": "Platelets", "LBXMPSI": "Platelet volume", "drinks_per_day": "Drinks per day",
-    "waist_to_height": "Waist-to-height ratio", "insulin": "Insulin", "hypertension_dx": "Diagnosed hypertension",
-    "bp_meds": "BP medication", "high_cholesterol_dx": "High cholesterol", "cholesterol_meds": "Cholesterol medication",
-    "heart_failure": "Heart failure", "coronary_disease": "Coronary disease", "angina": "Angina", "heart_attack": "Heart attack",
-    "stroke": "Stroke", "female": "Female", "diabetes": "Diabetes", "former_smoker": "Former smoker",
-    "current_smoker": "Current smoker", "race_mexican_american": "Mexican American", "race_other_hispanic": "Other Hispanic",
-    "race_white": "Non-Hispanic White", "race_black": "Non-Hispanic Black", "race_other": "Other race, incl. Asian",
-}
 GROUPS = {
     "Age": ["RIDAGEYR"],
     "Blood pressure": ["systolic_bp", "diastolic_bp", "pulse_pressure", "hypertension_dx", "bp_meds"],

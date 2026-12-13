@@ -1,0 +1,7 @@
+# Only what the hosted app needs. The full project uses requirements.txt in the main folder.
+altair==6.4.0
+lightgbm==4.7.0
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.10.0
+streamlit==1.68.0
