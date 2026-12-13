@@ -23,3 +23,7 @@ seaborn==0.13.2
 
 # Tests
 pytest==9.2.0
+
+# Demo app
+altair==6.4.0
+streamlit==1.68.0
