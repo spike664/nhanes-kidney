@@ -1,6 +1,7 @@
 # Data (rebuilt by the pipeline)
 data/raw/
 data/interim/
+data/processed/
 
 # Python
 .venv/
